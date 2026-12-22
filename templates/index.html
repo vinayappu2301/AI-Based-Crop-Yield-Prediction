@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crop Yield Prediction</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>AI-Based Crop Yield Prediction</h1>
+        <p>Predict crop yield using expected weather conditions.</p>
+        
+
+
+
+
+        <form action="/predict" method="POST">
+
+            <label>Select Crop</label>
+            <select name="Crop" required>
+                {% for crop in crops %}
+                <option value="{{ crop }}">{{ crop }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Select District</label>
+            <select name="District" required>
+                {% for district in districts %}
+                <option value="{{ district }}">{{ district }}</option>
+                {% endfor %}
+            </select>
+            
+
+            <label>Year</label>
+            <input type="number" name="Year" value="2027" required>
+
+            <label>Expected Rainfall (mm)</label>
+<input type="number" name="Rainfall" id="rainfall" readonly>
+
+<label>Expected Temperature (°C)</label>
+<input type="number" name="Temperature" id="temperature" readonly>
+
+<label>Expected Humidity (%)</label>
+<input type="number" name="Humidity" id="humidity" readonly>
+
+<p id="weather-status">Weather values will be filled automatically.</p>
+            <label>planned Cultivated Area (hectors)</label>
+            <input type="number" step="any" name="Area" min="0.01" required>
+
+            <button type="submit">Predict Crop Yield</button>
+
+        </form>
+
+        <p class="note">
+            Note: Predictions are estimates based on historical crop and weather data. Actual yield may vary depending on soil quality, pests, irrigation and real weather conditions.
+        </p>
+
+    </div>
+    <script>
+const weatherData = {{ weather_data | tojson }};
+
+const districtSelect = document.querySelector('select[name="District"]');
+
+districtSelect.addEventListener('change', function() {
+    const district = this.value;
+    const weather = weatherData[district];
+
+    if (weather) {
+        document.getElementById('rainfall').value = weather.Rainfall_mm;
+        document.getElementById('temperature').value = weather.Temperature_C;
+        document.getElementById('humidity').value = weather.Humidity_percent;
+
+        document.getElementById('weather-status').innerText =
+            'Weather estimates filled automatically.';
+    }
+});
+</script>
+
+</body>
+</html>
