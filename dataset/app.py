@@ -1,18 +1,27 @@
+import os
 from flask import Flask, render_template, request
 import joblib
 import pandas as pd
 
+# Find the main project folder
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Connect frontend folders
 app = Flask(
     __name__,
-    template_folder="../templates",
-    static_folder="../static"
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static")
 )
 
-# Load the trained weather-based AI model
-model = joblib.load("dataset/weather_crop_yield_model.pkl")
+# Load trained AI model
+model = joblib.load(
+    os.path.join(BASE_DIR, "dataset", "weather_crop_yield_model.pkl")
+)
 
-# Load crop and district information
-data = pd.read_csv("dataset/combined_crop_weather.csv")
+# Load crop and weather dataset
+data = pd.read_csv(
+    os.path.join(BASE_DIR, "dataset", "combined_crop_weather.csv")
+)
 
 crops = sorted(data["Crop"].unique())
 districts = sorted(data["District"].unique())
